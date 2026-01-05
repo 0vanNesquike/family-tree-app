@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#2563eb">
+    <title>Семейное Древо - Просмотр</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/tree.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/vis-network.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="dashboard.html" class="btn btn-secondary mobile-back-btn">
+                <i class="fas fa-arrow-left"></i>
+                <span class="desktop-only">Назад</span>
+            </a>
+            
+            <div class="tree-info">
+                <h2 id="treeTitle">Загрузка...</h2>
+                <small class="tree-id" id="treeIdDisplay">ID: ...</small>
+            </div>
+            
+            <button class="btn btn-icon mobile-only" id="mobileTreeMenuBtn" aria-label="Меню дерева">
+                <i class="fas fa-ellipsis-v"></i>
+            </button>
+        </div>
+        
+        <div class="nav-right">
+            <button class="btn btn-secondary" id="viewModeBtn">
+                <i class="fas fa-project-diagram"></i>
+                <span class="desktop-only">Режим просмотра</span>
+                <span class="mobile-only">Просмотр</span>
+            </button>
+            <button class="btn btn-primary" id="addPersonBtn">
+                <i class="fas fa-user-plus"></i>
+                <span class="desktop-only">Добавить человека</span>
+                <span class="mobile-only">Добавить</span>
+            </button>
+            
+            <div class="user-menu">
+                <div class="user-avatar" id="treeUserAvatar">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+        </div>
+        <div class="mobile-tree-menu" id="mobileTreeMenu">
+            <div class="tree-menu-header">
+                <h3>Управление деревом</h3>
+                <button class="btn-close" id="closeTreeMenu">&times;</button>
+            </div>
+            <div class="tree-menu-content">
+                <button class="tree-menu-item" data-action="zoom-in">
+                    <i class="fas fa-search-plus"></i>
+                    <span>Увеличить</span>
+                </button>
+                <button class="tree-menu-item" data-action="zoom-out">
+                    <i class="fas fa-search-minus"></i>
+                    <span>Уменьшить</span>
+                </button>
+                <button class="tree-menu-item" data-action="fit-view">
+                    <i class="fas fa-expand"></i>
+                    <span>Показать всё</span>
+                </button>
+                <div class="tree-menu-divider"></div>
+                <button class="tree-menu-item tree-menu-logout" id="mobileLogoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Выйти</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="tree-controls">
+            <div class="controls-left">
+                <div class="control-group">
+                    <button class="btn btn-secondary" id="zoomInBtn" aria-label="Увеличить">
+                        <i class="fas fa-search-plus"></i>
+                    </button>
+                    <button class="btn btn-secondary" id="zoomOutBtn" aria-label="Уменьшить">
+                        <i class="fas fa-search-minus"></i>
+                    </button>
+                    <button class="btn btn-secondary" id="fitViewBtn" aria-label="Показать всё дерево">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+                
+                <div class="view-toggle">
+                    <button class="btn btn-secondary active" data-view="tree" aria-label="Вид дерева">
+                        <i class="fas fa-network-wired"></i>
+                        <span class="desktop-only">Дерево</span>
+                    </button>
+                    <button class="btn btn-secondary" data-view="list" aria-label="Вид списка">
+                        <i class="fas fa-list"></i>
+                        <span class="desktop-only">Список</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="controls-right">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Поиск родственников..." 
+                           aria-label="Поиск по родственникам">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="tree-view-container">
+            <div id="treeNetwork" class="tree-network">
+                <div id="networkLoading" style="text-align: center; padding: 100px 20px; color: #666;">
+                    <i class="fas fa-spinner fa-spin fa-3x"></i>
+                    <h3>Загрузка дерева...</h3>
+                    <p class="mobile-hint">Используйте два пальца для масштабирования дерева</p>
+                </div>
+            </div>
+            
+            <div id="peopleList" class="people-list hidden">
+                <div class="list-header">
+                    <h3>Все родственники</h3>
+                    <span class="badge" id="peopleCount">0</span>
+                    <button class="btn-close mobile-only" id="closePeopleList">&times;</button>
+                </div>
+                <div class="list-content" id="peopleListContent">
+                    <div class="empty-list">
+                        <i class="fas fa-users fa-2x"></i>
+                        <p>В этом древе пока нет людей</p>
+                    </div>
+                </div>
+                <div class="list-footer mobile-only">
+                    <button class="btn btn-primary btn-block" id="addFromListBtn">
+                        <i class="fas fa-user-plus"></i>
+                        Добавить человека
+                    </button>
+                </div>
+            </div>
+            
+            <div class="person-sidebar" id="personSidebar">
+                <div class="sidebar-header">
+                    <h3>Информация о человеке</h3>
+                    <button class="btn-close" id="closeSidebar" aria-label="Закрыть">&times;</button>
+                </div>
+                <div class="sidebar-content" id="personDetails">
+                    <div class="empty-sidebar">
+                        <i class="fas fa-user fa-3x"></i>
+                        <p>Выберите человека для просмотра информации</p>
+                        <p class="mobile-hint">Коснитесь узла в дереве или человека в списке</p>
+                    </div>
+                </div>
+                <div class="sidebar-footer mobile-only">
+                    <button class="btn btn-secondary btn-block" id="closeSidebarMobile">
+                        <i class="fas fa-times"></i>
+                        Закрыть
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="tree-stats">
+            <div class="stat-item" role="button" tabindex="0">
+                <i class="fas fa-users"></i>
+                <div>
+                    <h4 id="totalPeople">0</h4>
+                    <p>Всего людей</p>
+                </div>
+            </div>
+            <div class="stat-item" role="button" tabindex="0">
+                <i class="fas fa-venus"></i>
+                <div>
+                    <h4 id="femaleCount">0</h4>
+                    <p>Женщин</p>
+                </div>
+            </div>
+            <div class="stat-item" role="button" tabindex="0">
+                <i class="fas fa-mars"></i>
+                <div>
+                    <h4 id="maleCount">0</h4>
+                    <p>Мужчин</p>
+                </div>
+            </div>
+            <div class="stat-item" role="button" tabindex="0">
+                <i class="fas fa-birthday-cake"></i>
+                <div>
+                    <h4 id="oldestAge">-</h4>
+                    <p>Самый старший</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mobile-tree-actions">
+            <button class="mobile-action-btn" id="mobileAddPerson">
+                <i class="fas fa-user-plus"></i>
+                <span>Добавить</span>
+            </button>
+            <button class="mobile-action-btn" id="mobileViewToggle">
+                <i class="fas fa-list"></i>
+                <span>Список</span>
+            </button>
+        </div>
+
+        <div class="modal" id="personModal">
+            <div class="modal-content wide-modal">
+                <div class="modal-header">
+                    <h3 id="modalPersonTitle">Добавить нового человека</h3>
+                    <button class="btn-close" id="closePersonModal" aria-label="Закрыть">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="personForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="personFirstName">Имя *</label>
+                                <input type="text" id="personFirstName" required 
+                                       aria-label="Имя человека" autocomplete="given-name">
+                            </div>
+                            <div class="form-group">
+                                <label for="personLastName">Фамилия</label>
+                                <input type="text" id="personLastName" 
+                                       aria-label="Фамилия человека" autocomplete="family-name">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="personGender">Пол</label>
+                                <select id="personGender" aria-label="Пол человека">
+                                    <option value="">Не указан</option>
+                                    <option value="male">Мужской</option>
+                                    <option value="female">Женский</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="personBirthDate">Дата рождения</label>
+                                <input type="date" id="personBirthDate" 
+                                       aria-label="Дата рождения">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="personDeathDate">Дата смерти</label>
+                                <input type="date" id="personDeathDate" 
+                                       aria-label="Дата смерти">
+                            </div>
+                            <div class="form-group"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="personBio">Биография</label>
+                            <textarea id="personBio" rows="4" 
+                                      placeholder="Расскажите историю этого человека..."
+                                      aria-label="Биография человека"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Родственные связи</label>
+                            <div class="relations-section-form">
+                                <div class="relation-group">
+                                    <label for="personFather">Отец</label>
+                                    <select id="personFather" aria-label="Отец">
+                                        <option value="">Не указан</option>
+                                    </select>
+                                </div>
+                                <div class="relation-group">
+                                    <label for="personMother">Мать</label>
+                                    <select id="personMother" aria-label="Мать">
+                                        <option value="">Не указан</option>
+                                    </select>
+                                </div>
+                                <div class="relation-group">
+                                    <label for="personSpouse">Супруг(а)</label>
+                                    <select id="personSpouse" aria-label="Супруг(а)">
+                                        <option value="">Не указан</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <input type="hidden" id="personId" value="">
+                        <input type="hidden" id="editingPersonId" value="">
+                    </form>
+                    
+                    <div class="mobile-form-hint">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>Родственные связи можно добавить и позже</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelPerson">Отмена</button>
+                    <button type="button" class="btn btn-danger" id="deletePerson" style="display: none;">
+                        <i class="fas fa-trash"></i>
+                        <span>Удалить</span>
+                    </button>
+                    <button type="submit" form="personForm" class="btn btn-primary" id="savePerson">
+                        <i class="fas fa-save"></i>
+                        <span>Сохранить</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="js/vis-network.min.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/tree.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            let touchStartDistance = 0;
+            let touchStartScale = 1;
+            const treeContainer = document.querySelector('.tree-network');
+            
+            if (treeContainer) {
+                treeContainer.addEventListener('touchstart', function(e) {
+                    if (e.touches.length === 2) {
+                        touchStartDistance = getTouchDistance(e.touches[0], e.touches[1]);
+                        touchStartScale = 1;
+                    }
+                });
+                
+                treeContainer.addEventListener('touchmove', function(e) {
+                    if (e.touches.length === 2) {
+                        e.preventDefault();
+                        const currentDistance = getTouchDistance(e.touches[0], e.touches[1]);
+                        const scale = currentDistance / touchStartDistance;
+                        if (Math.abs(scale - touchStartScale) > 0.1) {
+                            treeContainer.style.transform = `scale(${scale})`;
+                            touchStartScale = scale;
+                        }
+                    }
+                });
+                
+                treeContainer.addEventListener('touchend', function() {
+                    treeContainer.style.transform = '';
+                });
+                
+                function getTouchDistance(touch1, touch2) {
+                    const dx = touch2.clientX - touch1.clientX;
+                    const dy = touch2.clientY - touch1.clientY;
+                    return Math.sqrt(dx * dx + dy * dy);
+                }
+            }
+            const mobileTreeMenuBtn = document.getElementById('mobileTreeMenuBtn');
+            const mobileTreeMenu = document.getElementById('mobileTreeMenu');
+            const closeTreeMenu = document.getElementById('closeTreeMenu');
+            
+            if (mobileTreeMenuBtn && mobileTreeMenu) {
+                mobileTreeMenuBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    mobileTreeMenu.classList.add('active');
+                });
+                
+                closeTreeMenu.addEventListener('click', function() {
+                    mobileTreeMenu.classList.remove('active');
+                });
+                
+                document.addEventListener('click', function(e) {
+                    if (!mobileTreeMenu.contains(e.target) && !mobileTreeMenuBtn.contains(e.target)) {
+                        mobileTreeMenu.classList.remove('active');
+                    }
+                });
+                
+                const menuItems = mobileTreeMenu.querySelectorAll('.tree-menu-item');
+                menuItems.forEach(item => {
+                    item.addEventListener('click', function() {
+                        const action = this.dataset.action;
+                        handleTreeMenuAction(action);
+                        mobileTreeMenu.classList.remove('active');
+                    });
+                });
+                
+                const mobileLogoutBtn = document.getElementById('mobileLogoutBtn');
+                if (mobileLogoutBtn) {
+                    mobileLogoutBtn.addEventListener('click', function() {
+                        if (confirm('Вы уверены, что хотите выйти?')) {
+                            firebase.auth().signOut().then(() => {
+                                window.location.href = 'index.html';
+                            }).catch((error) => {
+                                console.error('Ошибка выхода:', error);
+                                alert('Ошибка при выходе: ' + error.message);
+                            });
+                        }
+                    });
+                }
+                
+                function handleTreeMenuAction(action) {
+                    switch(action) {
+                        case 'zoom-in':
+                            document.getElementById('zoomInBtn').click();
+                            break;
+                        case 'zoom-out':
+                            document.getElementById('zoomOutBtn').click();
+                            break;
+                        case 'fit-view':
+                            document.getElementById('fitViewBtn').click();
+                            break;
+                    }
+                }
+            }
+
+            const mobileAddPerson = document.getElementById('mobileAddPerson');
+            const mobileViewToggle = document.getElementById('mobileViewToggle');
+            
+            if (mobileAddPerson) {
+                mobileAddPerson.addEventListener('click', function() {
+                    document.getElementById('addPersonBtn').click();
+                });
+            }
+            
+            if (mobileViewToggle) {
+                mobileViewToggle.addEventListener('click', function() {
+                    const isListView = document.querySelector('[data-view="list"]').classList.contains('active');
+                    const targetView = isListView ? 'tree' : 'list';
+                    document.querySelector(`[data-view="${targetView}"]`).click();
+                    
+                    const icon = this.querySelector('i');
+                    const text = this.querySelector('span');
+                    if (targetView === 'list') {
+                        icon.className = 'fas fa-network-wired';
+                        text.textContent = 'Дерево';
+                    } else {
+                        icon.className = 'fas fa-list';
+                        text.textContent = 'Список';
+                    }
+                });
+            }
+
+            const closeSidebarMobile = document.getElementById('closeSidebarMobile');
+            if (closeSidebarMobile) {
+                closeSidebarMobile.addEventListener('click', function() {
+                    document.getElementById('closeSidebar').click();
+                });
+            }
+
+            const closePeopleList = document.getElementById('closePeopleList');
+            if (closePeopleList) {
+                closePeopleList.addEventListener('click', function() {
+                    document.querySelector('[data-view="tree"]').click();
+                });
+            }
+
+            const addFromListBtn = document.getElementById('addFromListBtn');
+            if (addFromListBtn) {
+                addFromListBtn.addEventListener('click', function() {
+                    document.getElementById('addPersonBtn').click();
+                });
+            }
+
+            if (window.innerWidth < 360) {
+                document.querySelectorAll('.mobile-only span').forEach(span => {
+                    if (span.textContent.length > 8) {
+                        span.style.fontSize = '0.75rem';
+                    }
+                });
+                
+                document.querySelectorAll('.mobile-action-btn i').forEach(icon => {
+                    icon.style.fontSize = '1rem';
+                });
+            }
+
+            const inputs = document.querySelectorAll('input, textarea, select');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    setTimeout(() => {
+                        this.scrollIntoView({ 
+                            behavior: 'smooth', 
+                            block: 'center' 
+                        });
+                    }, 100);
+                });
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    mobileTreeMenu.classList.remove('active');
+                }
+                
+                if (e.key === 'Enter' && window.innerWidth < 768) {
+                    const activeElement = document.activeElement;
+                    if (activeElement.tagName === 'INPUT' && 
+                        activeElement.closest('#personForm')) {
+                        e.preventDefault();
+                        document.getElementById('savePerson').click();
+                    }
+                }
+            });
+
+            const touchButtons = document.querySelectorAll('.btn, .stat-item, .mobile-action-btn');
+            touchButtons.forEach(btn => {
+                btn.addEventListener('touchstart', function() {
+                    this.style.opacity = '0.7';
+                });
+                
+                btn.addEventListener('touchend', function() {
+                    this.style.opacity = '1';
+                });
+            });
+
+            const personSidebar = document.getElementById('personSidebar');
+            if (personSidebar) {
+                let sidebarTouchStartX = 0;
+                
+                personSidebar.addEventListener('touchstart', function(e) {
+                    sidebarTouchStartX = e.touches[0].clientX;
+                });
+                
+                personSidebar.addEventListener('touchend', function(e) {
+                    const touchEndX = e.changedTouches[0].clientX;
+                    const diff = touchEndX - sidebarTouchStartX;
+                    
+                    if (diff > 100) { 
+                        document.getElementById('closeSidebar').click();
+                    }
+                });
+            }
+
+            const viewToggleButtons = document.querySelectorAll('[data-view]');
+            viewToggleButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const mobileViewBtn = document.getElementById('mobileViewToggle');
+                    if (mobileViewBtn) {
+                        const icon = mobileViewBtn.querySelector('i');
+                        const text = mobileViewBtn.querySelector('span');
+                        
+                        if (this.dataset.view === 'tree') {
+                            icon.className = 'fas fa-list';
+                            text.textContent = 'Список';
+                        } else {
+                            icon.className = 'fas fa-network-wired';
+                            text.textContent = 'Дерево';
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

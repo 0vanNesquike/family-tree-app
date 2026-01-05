@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#2563eb">
+    <title>Семейное Древо - Вход</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-header">
+            <i class="logo-icon">🌳</i>
+            <h1>Семейное Древо</h1>
+            <p class="subtitle">Сохраните историю вашей семьи</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="login" aria-label="Вход">
+                <span class="tab-text">Вход</span>
+            </button>
+            <button class="tab-btn" data-tab="register" aria-label="Регистрация">
+                <span class="tab-text">Регистрация</span>
+            </button>
+        </div>
+        
+        <div class="forms-container">
+            <form id="loginForm" class="auth-form active" aria-label="Форма входа">
+                <div class="form-group">
+                    <div class="input-group">
+                        <input type="email" id="loginEmail" placeholder="Email" required 
+                               aria-label="Email для входа" autocomplete="email">
+                        <i class="fas fa-envelope input-icon"></i>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="input-group">
+                        <input type="password" id="loginPassword" placeholder="Пароль" required 
+                               aria-label="Пароль" autocomplete="current-password">
+                        <i class="fas fa-lock input-icon"></i>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" aria-label="Войти в систему">
+                    <span class="btn-text">Войти</span>
+                    <i class="fas fa-sign-in-alt btn-icon-right"></i>
+                </button>
+                <div id="loginError" class="error-message" role="alert" aria-live="polite"></div>
+            </form>
+            
+            <form id="registerForm" class="auth-form" aria-label="Форма регистрации">
+                <div class="form-group">
+                    <div class="input-group">
+                        <input type="text" id="registerName" placeholder="Ваше имя" required 
+                               aria-label="Ваше имя" autocomplete="name">
+                        <i class="fas fa-user input-icon"></i>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="input-group">
+                        <input type="email" id="registerEmail" placeholder="Email" required 
+                               aria-label="Email для регистрации" autocomplete="email">
+                        <i class="fas fa-envelope input-icon"></i>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="input-group">
+                        <input type="password" id="registerPassword" 
+                               placeholder="Пароль (минимум 6 символов)" 
+                               required minlength="6" aria-label="Пароль" 
+                               autocomplete="new-password">
+                        <i class="fas fa-lock input-icon"></i>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" aria-label="Зарегистрироваться">
+                    <span class="btn-text">Зарегистрироваться</span>
+                    <i class="fas fa-user-plus btn-icon-right"></i>
+                </button>
+                <div id="registerError" class="error-message" role="alert" aria-live="polite"></div>
+            </form>
+        </div>
+        
+        <div class="demo-credentials mobile-only">
+            <p><strong>Демо доступ:</strong></p>
+            <p>Email: demo@example.com</p>
+            <p>Пароль: demo123</p>
+        </div>
+        
+        <div class="auth-footer">
+            <p>Создайте цифровую историю вашей семьи для будущих поколений</p>
+            <p class="mobile-hint">
+                <i class="fas fa-mobile-alt"></i> Приложение полностью адаптировано для мобильных устройств
+            </p>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input, textarea');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    window.scrollTo(0, 0);
+                    document.body.style.zoom = "1";
+                });
+            });
+
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            tabBtns.forEach(btn => {
+                btn.addEventListener('touchstart', function(e) {
+                    this.style.transform = 'scale(0.98)';
+                });
+                
+                btn.addEventListener('touchend', function(e) {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+
+            if (window.innerWidth < 360) {
+                document.querySelector('.logo-icon').style.fontSize = '2rem';
+                document.querySelector('h1').style.fontSize = '1.375rem';
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && window.innerWidth < 768) {
+                    const activeElement = document.activeElement;
+                    if (activeElement.tagName === 'INPUT') {
+                        e.preventDefault();
+                        const form = activeElement.closest('form');
+                        if (form) {
+                            const submitBtn = form.querySelector('button[type="submit"]');
+                            if (submitBtn) submitBtn.click();
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

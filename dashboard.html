@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#2563eb">
+    <title>Личный кабинет - Семейное Древо</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="logo">
+                <i class="fas fa-tree"></i>
+                <span class="logo-text">Семейное Древо</span>
+                <span class="logo-short">СД</span>
+            </div>
+            
+            <button class="btn btn-icon mobile-only" id="mobileMenuBtn" aria-label="Меню">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        
+        <div class="nav-right">
+            <div class="notification-wrapper">
+                <button class="btn-icon" id="notificationsBtn" aria-label="Уведомления">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge" id="notificationBadge">0</span>
+                </button>
+            </div>
+            <button class="btn btn-secondary desktop-only" id="joinTreeBtn">
+                <i class="fas fa-user-plus"></i>
+                <span>Присоединиться</span>
+            </button>
+            
+            <button class="btn btn-primary" id="createTreeBtn">
+                <i class="fas fa-plus"></i>
+                <span>Создать древо</span>
+                <span class="mobile-only">+</span>
+            </button>
+            <div class="user-menu" id="userMenu" role="button" aria-label="Меню пользователя">
+                <div class="user-avatar" id="userAvatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-info desktop-only">
+                    <span class="user-name" id="userName">Загрузка...</span>
+                    <a href="#" id="logoutBtn" class="logout-link">Выйти</a>
+                </div>
+                <button class="btn-icon mobile-only" id="mobileUserMenu" aria-label="Меню пользователя">
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+            </div>
+        </div>
+        <div class="mobile-menu-panel" id="mobileMenuPanel">
+            <div class="mobile-menu-header">
+                <h3>Меню</h3>
+                <button class="btn-close" id="closeMobileMenu">&times;</button>
+            </div>
+            <div class="mobile-menu-content">
+                <button class="mobile-menu-item" id="mobileJoinTree">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Присоединиться к древу</span>
+                </button>
+                <button class="mobile-menu-item" id="mobileInvite">
+                    <i class="fas fa-share"></i>
+                    <span>Пригласить родственников</span>
+                </button>
+                <button class="mobile-menu-item" id="mobileHelp">
+                    <i class="fas fa-question-circle"></i>
+                    <span>Помощь</span>
+                </button>
+                <div class="mobile-menu-divider"></div>
+                <button class="mobile-menu-item mobile-menu-logout" id="mobileLogout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Выйти</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+    <main class="container">
+        <section class="welcome-section">
+            <h1>Добро пожаловать, <span id="welcomeName">Пользователь</span>!</h1>
+            <p class="subtitle">Сохраняйте историю вашей семьи для будущих поколений</p>
+            <div class="mobile-hint">
+                <i class="fas fa-info-circle"></i>
+                Используйте свайпы для навигации на мобильных устройствах
+            </div>
+        </section>
+        <div class="stats-grid">
+            <div class="stat-card" role="button" tabindex="0">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="treesCount">0</h3>
+                    <p>Семейных древ</p>
+                </div>
+            </div>
+            
+            <div class="stat-card" role="button" tabindex="0">
+                <div class="stat-icon">
+                    <i class="fas fa-user-friends"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="familyMembersCount">0</h3>
+                    <p>Родственников</p>
+                </div>
+            </div>
+            
+            <div class="stat-card" role="button" tabindex="0">
+                <div class="stat-icon">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="notificationsCount">0</h3>
+                    <p>Уведомлений</p>
+                </div>
+            </div>
+        </div>
+        <section class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-trees"></i> Мои семейные древа</h2>
+                <button class="btn btn-primary" id="createTreeBtn2">
+                    <i class="fas fa-plus"></i>
+                    <span>Новое древо</span>
+                    <span class="mobile-only">+</span>
+                </button>
+            </div>
+            
+            <div class="trees-container" id="treesContainer">
+                <div class="empty-state">
+                    <i class="fas fa-tree fa-3x"></i>
+                    <h3>У вас пока нет семейных древ</h3>
+                    <p>Создайте первое семейное древо, чтобы начать</p>
+                    <button class="btn btn-primary" id="createTreeBtn3">
+                        <i class="fas fa-plus"></i>
+                        Создать первое древо
+                    </button>
+                </div>
+            </div>
+            
+            <div class="mobile-actions">
+                <button class="btn btn-secondary btn-block" id="mobileViewAllTrees">
+                    <i class="fas fa-list"></i>
+                    Показать все древа
+                </button>
+            </div>
+        </section>
+        <section class="section">
+            <h2><i class="fas fa-bolt"></i> Быстрые действия</h2>
+            <div class="quick-actions">
+                <button class="action-card" id="actionInvite">
+                    <i class="fas fa-user-plus fa-2x"></i>
+                    <h4>Пригласить родственников</h4>
+                    <p>Отправьте ссылку для присоединения</p>
+                </button>
+                
+                <button class="action-card" id="actionHelp">
+                    <i class="fas fa-question-circle fa-2x"></i>
+                    <h4>Помощь</h4>
+                    <p>Как пользоваться платформой</p>
+                </button>
+            </div>
+        </section>
+    </main>
+    <div class="modal" id="createTreeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus-circle"></i> Создать новое семейное древо</h3>
+                <button class="btn-close" id="closeCreateModal" aria-label="Закрыть">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="treeName">Название древа *</label>
+                    <input type="text" id="treeName" placeholder="Например: Семья Ивановых" required
+                           aria-label="Название семейного древа">
+                </div>
+                <div class="form-group">
+                    <label for="treeDescription">Описание (необязательно)</label>
+                    <textarea id="treeDescription" 
+                              placeholder="Краткое описание вашего семейного древа..." 
+                              rows="3"
+                              aria-label="Описание семейного древа"></textarea>
+                </div>
+                <div class="mobile-form-hint">
+                    <i class="fas fa-info-circle"></i>
+                    После создания вы получите ID древа для приглашения родственников
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelCreateTree">Отмена</button>
+                <button class="btn btn-primary" id="confirmCreateTree">
+                    <i class="fas fa-plus"></i>
+                    <span>Создать древо</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="modal" id="joinTreeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-link"></i> Присоединиться к семейному древу</h3>
+                <button class="btn-close" id="closeJoinModal" aria-label="Закрыть">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Введите ID семейного древа, к которому хотите присоединиться:</p>
+                <div class="form-group">
+                    <div class="input-group">
+                        <input type="text" id="treeIdInput" placeholder="Например: ABC123DE" required
+                               aria-label="ID семейного древа">
+                        <i class="fas fa-tree input-icon"></i>
+                    </div>
+                    <small class="form-hint">ID можно получить у создателя древа</small>
+                </div>
+                <div class="mobile-form-hint">
+                    <i class="fas fa-qrcode"></i>
+                    <span>Есть QR-код? Используйте камеру телефона для сканирования</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelJoinTree">Отмена</button>
+                <button class="btn btn-primary" id="confirmJoinTree">
+                    <i class="fas fa-paper-plane"></i>
+                    <span>Отправить заявку</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="notifications-panel" id="notificationsPanel">
+        <div class="panel-header">
+            <h3><i class="fas fa-bell"></i> Уведомления</h3>
+            <button class="btn-close" id="closeNotifications" aria-label="Закрыть уведомления">&times;</button>
+        </div>
+        <div class="notifications-list" id="notificationsList">
+            <div class="empty-notifications">
+                <i class="fas fa-bell-slash fa-2x"></i>
+                <p>Нет новых уведомлений</p>
+            </div>
+        </div>
+        <div class="panel-footer mobile-only">
+            <button class="btn btn-secondary btn-block" id="markAllRead">
+                <i class="fas fa-check-double"></i>
+                Отметить все как прочитанные
+            </button>
+        </div>
+    </div>
+    <div class="mobile-user-panel" id="mobileUserPanel">
+        <div class="user-panel-header">
+            <div class="user-panel-avatar">
+                <div class="user-avatar-large" id="mobileUserAvatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-panel-info">
+                    <h4 id="mobileUserName">Пользователь</h4>
+                    <p id="mobileUserEmail">Загрузка...</p>
+                </div>
+            </div>
+            <button class="btn-close" id="closeUserPanel">&times;</button>
+        </div>
+        <div class="user-panel-content">
+            <button class="user-panel-item user-panel-logout" id="mobilePanelLogout">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Выйти</span>
+            </button>
+        </div>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenuPanel = document.getElementById('mobileMenuPanel');
+            const closeMobileMenu = document.getElementById('closeMobileMenu');
+            
+            const mobileUserMenu = document.getElementById('mobileUserMenu');
+            const mobileUserPanel = document.getElementById('mobileUserPanel');
+            const closeUserPanel = document.getElementById('closeUserPanel');
+            
+            if (mobileMenuBtn && mobileMenuPanel) {
+                mobileMenuBtn.addEventListener('click', function() {
+                    mobileMenuPanel.classList.add('active');
+                });
+                
+                closeMobileMenu.addEventListener('click', function() {
+                    mobileMenuPanel.classList.remove('active');
+                });
+            }
+            
+            if (mobileUserMenu && mobileUserPanel) {
+                mobileUserMenu.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    mobileUserPanel.classList.add('active');
+                });
+                
+                closeUserPanel.addEventListener('click', function() {
+                    mobileUserPanel.classList.remove('active');
+                });
+            }
+            
+            document.addEventListener('click', function(e) {
+                if (mobileMenuPanel && mobileMenuPanel.classList.contains('active') && 
+                    !mobileMenuPanel.contains(e.target) && 
+                    mobileMenuBtn && !mobileMenuBtn.contains(e.target)) {
+                    mobileMenuPanel.classList.remove('active');
+                }
+                
+                if (mobileUserPanel && mobileUserPanel.classList.contains('active') && 
+                    !mobileUserPanel.contains(e.target) && 
+                    mobileUserMenu && !mobileUserMenu.contains(e.target)) {
+                    mobileUserPanel.classList.remove('active');
+                }
+            });
+            
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    if (mobileMenuPanel) mobileMenuPanel.classList.remove('active');
+                    if (mobileUserPanel) mobileUserPanel.classList.remove('active');
+                }
+            });
+            
+            const touchElements = document.querySelectorAll('.stat-card, .action-card, .tree-card, .btn');
+            touchElements.forEach(el => {
+                el.addEventListener('touchstart', function() {
+                    this.style.opacity = '0.8';
+                });
+                
+                el.addEventListener('touchend', function() {
+                    this.style.opacity = '1';
+                });
+            });
+            
+            if (window.innerWidth < 360) {
+                const logoText = document.querySelector('.logo-text');
+                const logoShort = document.querySelector('.logo-short');
+                if (logoText && logoShort) {
+                    logoText.style.display = 'none';
+                    logoShort.style.display = 'inline';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
